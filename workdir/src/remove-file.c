@@ -231,6 +231,9 @@ bool remove_dir(const wchar_t* dir, const wchar_t* arg, uint32_t opts, DWORD att
     if (!prompt(attrs, opts, arg)) {
         return true;
     }
+    if (attrs & FILE_ATTRIBUTE_READONLY) {
+        SetFileAttributesW(dir, attrs & ~FILE_ATTRIBUTE_READONLY);
+    }
     if (!RemoveDirectoryW(dir)) {
         file_error(GetLastError(), arg);
         return false;
@@ -249,6 +252,9 @@ bool remove_dir(const wchar_t* dir, const wchar_t* arg, uint32_t opts, DWORD att
 bool remove_file(const wchar_t* file, const wchar_t* arg, uint32_t opts, DWORD attrs) {
     if (!prompt(attrs, opts, arg)) {
         return true;
+    }
+    if (attrs & FILE_ATTRIBUTE_READONLY) {
+        SetFileAttributesW(file, attrs & ~FILE_ATTRIBUTE_READONLY);
     }
     if (!DeleteFileW(file)) {
         if (GetLastError() == ERROR_FILE_NOT_FOUND ||
